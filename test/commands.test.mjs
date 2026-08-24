@@ -37,10 +37,12 @@ test("search uses the saved bearer credential and prints only API data", async (
 
 test("login requests least privilege and never prints the credential", async () => {
   let loginOptions;
+  let checkedStore;
   let saved;
   let output = "";
   await runCommand(["login"], {
     loadCredential: async () => undefined,
+    assertCredentialStoreAvailable: async (store) => { checkedStore = store; },
     browserLogin: async (options) => {
       loginOptions = options;
       options.onStarted({ verificationUriComplete: "https://www.asoskill.com/connect?code=ABCD-EFGH", userCode: "ABCD-EFGH" });
@@ -56,10 +58,31 @@ test("login requests least privilege and never prints the credential", async () 
 
   assert.deepEqual(loginOptions.scopes, ["data", "credits"]);
   assert.equal(loginOptions.expiresInDays, 90);
+  assert.equal(checkedStore, "keyring");
   assert.equal(saved.store, "keyring");
   assert.equal(saved.value.apiKey, credential.apiKey);
   assert.equal(output.includes(credential.apiKey), false);
   assert.match(output, /Connection code: ABCD-EFGH/);
+});
+
+test("login preflights the selected store before browser authorization", async () => {
+  let authorizationStarted = false;
+  await assert.rejects(
+    runCommand(["login", "--credential-store", "file", "--no-open"], {
+      loadCredential: async () => undefined,
+      assertCredentialStoreAvailable: async (store) => {
+        assert.equal(store, "file");
+        throw new Error("credential directory is read-only");
+      },
+      browserLogin: async () => {
+        authorizationStarted = true;
+        return credential;
+      },
+      output: () => {},
+    }),
+    /credential directory is read-only/,
+  );
+  assert.equal(authorizationStarted, false);
 });
 
 test("checkout requires an explicit confirmation flag", async () => {

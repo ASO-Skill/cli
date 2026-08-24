@@ -2,27 +2,27 @@
 
 Secure browser login and command-line access to the [ASO Skill](https://www.asoskill.com) App Store data API.
 
-The CLI does not ask you—or an AI agent—to copy an API key into `.env`. It starts a ten-minute connection request, opens ASO Skill in your browser, and waits while you sign in and approve the exact permissions. The API returns the new key in an encrypted envelope that only this CLI can open. By default, the credential is saved in macOS Keychain, Windows Credential Manager, or the Linux Secret Service.
+The CLI does not ask you—or an AI agent—to copy an API key into `.env`. Before requesting a credential, it verifies that the selected credential store is writable. It then starts a ten-minute connection request, opens ASO Skill in your browser, and waits while you sign in and approve the exact permissions. The API returns the new key in an encrypted envelope that only this CLI can open. By default, the credential is saved in macOS Keychain, Windows Credential Manager, or the Linux Secret Service.
 
 ## Run
 
 Until the package is published to npm, run it directly from GitHub:
 
 ```sh
-npx --yes github:aso-skill/cli#v0.1.1 login
-npx --yes github:aso-skill/cli#v0.1.1 popularity "workout planner" --storefront US
+npx --yes github:aso-skill/cli#v0.1.2 login
+npx --yes github:aso-skill/cli#v0.1.2 popularity "workout planner" --storefront US
 ```
 
 Login requests `data` and `credits` access and creates a 90-day credential. Both choices are visible on the browser approval page. Checkout access is deliberately separate:
 
 ```sh
-npx --yes github:aso-skill/cli#v0.1.1 login --allow-checkout
+npx --yes github:aso-skill/cli#v0.1.2 login --allow-checkout
 ```
 
 Use `--expires-in 0` for no automatic expiration. On a trusted headless machine without an operating-system keyring, opt in to a local file protected with mode `0600`:
 
 ```sh
-npx --yes github:aso-skill/cli#v0.1.1 login --credential-store file --no-open
+npx --yes github:aso-skill/cli#v0.1.2 login --credential-store file --no-open
 ```
 
 For CI, inject `ASO_SKILL_API_KEY` from the CI platform's secret manager. The environment value overrides local storage. The CLI never prints credentials from login, status, or logout.

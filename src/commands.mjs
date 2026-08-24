@@ -1,5 +1,5 @@
 import { apiRequest } from "./api.mjs";
-import { loadCredential, saveCredential, deleteCredential } from "./credentials.mjs";
+import { assertCredentialStoreAvailable, loadCredential, saveCredential, deleteCredential } from "./credentials.mjs";
 import { browserLogin } from "./device-auth.mjs";
 
 const platforms = new Set(["iphone", "ipad", "mac", "appletv", "watch", "vision"]);
@@ -90,6 +90,7 @@ export const runCommand = async (argv, dependencies = {}) => {
   const credentialLoader = dependencies.loadCredential ?? loadCredential;
   const credentialSaver = dependencies.saveCredential ?? saveCredential;
   const credentialDeleter = dependencies.deleteCredential ?? deleteCredential;
+  const credentialStoreChecker = dependencies.assertCredentialStoreAvailable ?? assertCredentialStoreAvailable;
   const loginImpl = dependencies.browserLogin ?? browserLogin;
   const [command = "help", ...rest] = argv;
   const { positional, options } = parse(rest);
@@ -98,7 +99,7 @@ export const runCommand = async (argv, dependencies = {}) => {
     return;
   }
   if (command === "--version" || command === "version") {
-    output("0.1.0\n");
+    output("0.1.2\n");
     return;
   }
   validateOptions(command, options);
@@ -106,6 +107,8 @@ export const runCommand = async (argv, dependencies = {}) => {
   if (command === "login") {
     if (positional.length) throw new Error("login does not accept positional arguments");
     if (await credentialLoader()) throw new Error("Already logged in. Run `aso-skill status`, or logout before replacing the credential.");
+    const credentialStore = options["credential-store"] ?? "keyring";
+    await credentialStoreChecker(credentialStore);
     const expiresInDays = options["expires-in"] === undefined ? 90 : Number(options["expires-in"]);
     if (!Number.isInteger(expiresInDays) || expiresInDays < 0 || expiresInDays > 3650) {
       throw new Error("--expires-in must be a whole number from 0 to 3650 (0 means no expiration)");
@@ -121,7 +124,7 @@ export const runCommand = async (argv, dependencies = {}) => {
       },
       onWaiting: () => output("Waiting for approval…\n"),
     });
-    const saved = await credentialSaver(credential, options["credential-store"] ?? "keyring");
+    const saved = await credentialSaver(credential, credentialStore);
     output(`Connected as ${credential.name} with ${credential.scopes.join(", ")} access.\n`);
     output(saved.source === "keyring" ? "Credential saved in the operating-system credential store.\n" : `Credential saved with mode 0600 at ${saved.location}.\n`);
     return;

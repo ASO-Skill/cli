@@ -1,4 +1,5 @@
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -11,14 +12,19 @@ export const credentialFile = () => join(
   "credentials.json",
 );
 
-const keyringEntry = async () => {
+const keyringEntry = async (entryAccount = account) => {
   try {
     const { Entry } = await import("@napi-rs/keyring");
-    return new Entry(service, account);
+    return new Entry(service, entryAccount);
   } catch (error) {
     throw new Error(`The operating-system credential store is unavailable (${error instanceof Error ? error.message : "unknown error"}). Run login with --credential-store file only on a trusted headless machine.`);
   }
 };
+
+const unavailableStoreError = (error) => new Error(
+  `The operating-system credential store is unavailable (${error instanceof Error ? error.message : "unknown error"}). Run login with --credential-store file --no-open only on a trusted headless machine.`,
+  { cause: error },
+);
 
 const parseCredential = (value) => {
   const credential = JSON.parse(value);
@@ -44,13 +50,44 @@ export const loadCredential = async () => {
   try {
     const value = (await keyringEntry()).getPassword();
     if (value) return { credential: parseCredential(value), source: "keyring" };
-  } catch (error) {
-    const fromFile = await readFileCredential();
-    if (fromFile) return { credential: fromFile, source: "file" };
-    throw error;
+  } catch {
+    // A headless machine may have no OS keyring. Check the explicit file fallback.
   }
   const fromFile = await readFileCredential();
   return fromFile ? { credential: fromFile, source: "file" } : undefined;
+};
+
+export const assertCredentialStoreAvailable = async (store = "keyring") => {
+  if (store === "file") {
+    const path = credentialFile();
+    const probe = `${path}.preflight-${process.pid}-${randomUUID()}`;
+    try {
+      await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+      await writeFile(probe, "", { encoding: "utf8", flag: "wx", mode: 0o600 });
+      await rm(probe);
+    } catch (error) {
+      await rm(probe, { force: true }).catch(() => {});
+      throw new Error(`The file credential store is not writable at ${path} (${error instanceof Error ? error.message : "unknown error"}).`, { cause: error });
+    }
+    return { source: "file", location: path };
+  }
+  if (store !== "keyring") throw new Error("--credential-store must be keyring or file");
+
+  let probe;
+  try {
+    probe = await keyringEntry(`preflight-${randomUUID()}`);
+    probe.setPassword("preflight");
+    if (probe.getPassword() !== "preflight") throw new Error("credential write verification failed");
+  } catch (error) {
+    throw unavailableStoreError(error);
+  } finally {
+    try {
+      probe?.deletePassword();
+    } catch {
+      // The probe is non-secret and has a unique account name.
+    }
+  }
+  return { source: "keyring" };
 };
 
 export const saveCredential = async (credential, store = "keyring") => {

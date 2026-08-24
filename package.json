@@ -1,6 +1,6 @@
 {
   "name": "@aso-skill/cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Secure browser login and command-line client for the ASO Skill API",
   "license": "MIT",
   "repository": {
