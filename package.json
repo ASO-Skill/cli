@@ -7,7 +7,7 @@
     "type": "git",
     "url": "git+https://github.com/aso-skill/cli.git"
   },
-  "homepage": "https://www.asoskill.com/developers",
+  "homepage": "https://www.asoskill.com/cli",
   "bugs": "https://github.com/aso-skill/cli/issues",
   "publishConfig": {
     "access": "public",

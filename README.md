@@ -2,6 +2,8 @@
 
 Secure browser login and command-line access to the [ASO Skill](https://www.asoskill.com) App Store data API.
 
+For ChatGPT, Claude, and other cloud clients, use the hosted OAuth-protected MCP endpoint instead: `https://api.asoskill.com/mcp`. The CLI is the local companion for Agent Skills, terminals, servers, and automation. See the [CLI guide](https://www.asoskill.com/cli) and [MCP guide](https://www.asoskill.com/mcp).
+
 The CLI does not ask you—or an AI agent—to copy an API key into `.env`. Before requesting a credential, it verifies that the selected credential store is writable. It then starts a ten-minute connection request, opens ASO Skill in your browser, and waits while you sign in and approve the exact permissions. The API returns the new key in an encrypted envelope that only this CLI can open. By default, the credential is saved in macOS Keychain, Windows Credential Manager, or the Linux Secret Service.
 
 ## Run
