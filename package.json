@@ -1,14 +1,14 @@
 {
   "name": "@aso-skill/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Secure browser login and command-line client for the ASO Skill API",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hesselbom/aso-skill-cli.git"
+    "url": "git+https://github.com/aso-skill/cli.git"
   },
   "homepage": "https://www.asoskill.com/developers",
-  "bugs": "https://github.com/hesselbom/aso-skill-cli/issues",
+  "bugs": "https://github.com/aso-skill/cli/issues",
   "type": "module",
   "bin": {
     "aso-skill": "src/cli.mjs"

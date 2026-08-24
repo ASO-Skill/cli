@@ -9,20 +9,20 @@ The CLI does not ask you—or an AI agent—to copy an API key into `.env`. It s
 Until the package is published to npm, run it directly from GitHub:
 
 ```sh
-npx --yes github:hesselbom/aso-skill-cli#v0.1.0 login
-npx --yes github:hesselbom/aso-skill-cli#v0.1.0 popularity "workout planner" --storefront US
+npx --yes github:aso-skill/cli#v0.1.1 login
+npx --yes github:aso-skill/cli#v0.1.1 popularity "workout planner" --storefront US
 ```
 
 Login requests `data` and `credits` access and creates a 90-day credential. Both choices are visible on the browser approval page. Checkout access is deliberately separate:
 
 ```sh
-npx --yes github:hesselbom/aso-skill-cli#v0.1.0 login --allow-checkout
+npx --yes github:aso-skill/cli#v0.1.1 login --allow-checkout
 ```
 
 Use `--expires-in 0` for no automatic expiration. On a trusted headless machine without an operating-system keyring, opt in to a local file protected with mode `0600`:
 
 ```sh
-npx --yes github:hesselbom/aso-skill-cli#v0.1.0 login --credential-store file --no-open
+npx --yes github:aso-skill/cli#v0.1.1 login --credential-store file --no-open
 ```
 
 For CI, inject `ASO_SKILL_API_KEY` from the CI platform's secret manager. The environment value overrides local storage. The CLI never prints credentials from login, status, or logout.
