@@ -99,7 +99,7 @@ export const runCommand = async (argv, dependencies = {}) => {
     return;
   }
   if (command === "--version" || command === "version") {
-    output("0.1.2\n");
+    output("0.1.3\n");
     return;
   }
   validateOptions(command, options);
