@@ -6,25 +6,26 @@ For ChatGPT, Claude, and other cloud clients, use the hosted OAuth-protected MCP
 
 The CLI does not ask you—or an AI agent—to copy an API key into `.env`. Before requesting a credential, it verifies that the selected credential store is writable. It then starts a ten-minute connection request, opens ASO Skill in your browser, and waits while you sign in and approve the exact permissions. The API returns the new key in an encrypted envelope that only this CLI can open. By default, the credential is saved in macOS Keychain, Windows Credential Manager, or the Linux Secret Service.
 
-## Run
+## Install
 
-Run the public npm package directly with `npx`:
+Install the public npm package globally, then use `aso-skill` from any terminal:
 
 ```sh
-npx --yes @aso-skill/cli@0.1.4 login
-npx --yes @aso-skill/cli@0.1.4 popularity "workout planner" --storefront US
+npm install --global @aso-skill/cli
+aso-skill login
+aso-skill popularity "workout planner" --storefront US
 ```
 
 Login requests `data` and `credits` access and creates a 90-day credential. Both choices are visible on the browser approval page. Checkout access is deliberately separate:
 
 ```sh
-npx --yes @aso-skill/cli@0.1.4 login --allow-checkout
+aso-skill login --allow-checkout
 ```
 
 Use `--expires-in 0` for no automatic expiration. On a trusted headless machine without an operating-system keyring, opt in to a local file protected with mode `0600`:
 
 ```sh
-npx --yes @aso-skill/cli@0.1.4 login --credential-store file --no-open
+aso-skill login --credential-store file --no-open
 ```
 
 For CI, inject `ASO_SKILL_API_KEY` from the CI platform's secret manager. The environment value overrides local storage. The CLI never prints credentials from login, status, or logout.
