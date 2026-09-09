@@ -21,7 +21,7 @@ export const apiRequest = async (
   path,
   { method = "GET", body, apiKey, fetchImpl = fetch, baseUrl = API_BASE_URL, metered = false } = {},
 ) => {
-  const headers = { accept: "application/json", "user-agent": "aso-skill-cli/0.1.0" };
+  const headers = { accept: "application/json", "user-agent": "aso-skill-cli/0.1.6" };
   if (body !== undefined) headers["content-type"] = "application/json";
   if (apiKey) headers.authorization = `Bearer ${apiKey}`;
   try {

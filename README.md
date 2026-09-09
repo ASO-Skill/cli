@@ -35,6 +35,7 @@ For CI, inject `ASO_SKILL_API_KEY` from the CI platform's secret manager. The en
 ```text
 aso-skill status
 aso-skill search TERM [--storefront US] [--platform iphone]
+aso-skill autocomplete TERM [--storefront US] [--platform iphone]
 aso-skill popularity TERM [--storefront US]
 aso-skill apps APP_ID... [--storefront US] [--platform iphone]
 aso-skill credits
@@ -43,7 +44,7 @@ aso-skill checkout PACK_ID --confirm-checkout
 aso-skill logout
 ```
 
-Each successful search, popularity, or app lookup costs one ASO Skill credit. Checkout only creates a Polar payment URL; the account owner still completes payment in the browser.
+Each successful search, autocomplete, popularity, or app lookup costs one ASO Skill credit. Autocomplete supports `iphone`, `ipad`, `mac`, `appletv`, `watch`, and `vision` and defaults to US iPhone. Checkout only creates a Polar payment URL; the account owner still completes payment in the browser.
 
 ## Security model
 

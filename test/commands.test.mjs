@@ -30,9 +30,32 @@ test("search uses the saved bearer credential and prints only API data", async (
 
   assert.equal(request.url, "https://api.asoskill.com/v1/search");
   assert.equal(request.init.headers.authorization, `Bearer ${credential.apiKey}`);
+  assert.equal(request.init.headers["user-agent"], "aso-skill-cli/0.1.6");
   assert.deepEqual(JSON.parse(request.init.body), { term: "workout planner", storefront: "SE", platform: "iphone" });
   assert.equal(output.includes(credential.apiKey), false);
   assert.equal(JSON.parse(output).term, "workout planner");
+});
+
+test("autocomplete sends storefront and platform to the metered endpoint", async () => {
+  let request;
+  await runCommand(["autocomplete", "photo ed", "--storefront", "US", "--platform", "mac"], {
+    loadCredential: async () => ({ credential, source: "keyring" }),
+    fetchImpl: async (url, init) => {
+      request = { url, init };
+      return jsonResponse({ term: "photo ed", suggestions: [] });
+    },
+    output: () => {},
+  });
+
+  assert.equal(request.url, "https://api.asoskill.com/v1/autocomplete");
+  assert.deepEqual(JSON.parse(request.init.body), { term: "photo ed", storefront: "US", platform: "mac" });
+  assert.equal(request.init.headers.authorization, `Bearer ${credential.apiKey}`);
+});
+
+test("reports the package version", async () => {
+  let output = "";
+  await runCommand(["--version"], { output: (value) => { output += value; } });
+  assert.equal(output, "0.1.6\n");
 });
 
 test("login requests least privilege and never prints the credential", async () => {

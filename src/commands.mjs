@@ -13,6 +13,7 @@ Usage:
   aso-skill discover
   aso-skill status
   aso-skill search TERM [--storefront US] [--platform iphone]
+  aso-skill autocomplete TERM [--storefront US] [--platform iphone]
   aso-skill popularity TERM [--storefront US]
   aso-skill apps APP_ID... [--storefront US] [--platform iphone]
   aso-skill credits
@@ -50,6 +51,7 @@ const allowedOptions = {
   discover: new Set(["help"]),
   status: new Set(["help"]),
   search: new Set(["storefront", "platform", "help"]),
+  autocomplete: new Set(["storefront", "platform", "help"]),
   popularity: new Set(["storefront", "help"]),
   apps: new Set(["storefront", "platform", "help"]),
   credits: new Set(["help"]),
@@ -99,7 +101,7 @@ export const runCommand = async (argv, dependencies = {}) => {
     return;
   }
   if (command === "--version" || command === "version") {
-    output("0.1.4\n");
+    output("0.1.6\n");
     return;
   }
   validateOptions(command, options);
@@ -158,12 +160,12 @@ export const runCommand = async (argv, dependencies = {}) => {
     writeJson(await apiRequest("/v1/credits", { apiKey, fetchImpl }), output);
     return;
   }
-  if (command === "search" || command === "popularity") {
+  if (command === "search" || command === "autocomplete" || command === "popularity") {
     if (positional.length !== 1) throw new Error(`${command} requires one quoted search term`);
     const term = positional[0].trim();
     if (!term || term.length > 100) throw new Error("The search term must contain 1 to 100 characters");
     const body = { term, storefront: storefrontFrom(options.storefront) };
-    if (command === "search") body.platform = platformFrom(options.platform);
+    if (command === "search" || command === "autocomplete") body.platform = platformFrom(options.platform);
     writeJson(await apiRequest(`/v1/${command}`, { method: "POST", body, apiKey, fetchImpl, metered: true }), output);
     return;
   }
