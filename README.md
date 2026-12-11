@@ -44,6 +44,8 @@ aso-skill checkout PACK_ID --confirm-checkout
 aso-skill logout
 ```
 
+For `aso-skill search`, match apps by `appId` and use `position` for their rank. A result can contain just those fields and `name: ""` when metadata is unavailable.
+
 Each successful search, autocomplete, popularity, or app lookup costs one ASO Skill credit. Autocomplete supports `iphone`, `ipad`, `mac`, `appletv`, `watch`, and `vision` and defaults to US iPhone. Checkout only creates a Polar payment URL; the account owner still completes payment in the browser.
 
 ## Security model
